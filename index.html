@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>وردة حمراء 🌹</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    min-height: 100vh;
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: radial-gradient(circle at 50% 20%, #2b1420, #120810 70%);
+    font-family: 'Segoe UI', Tahoma, sans-serif;
+    overflow-x: hidden;
+    padding: 1.25rem 1rem;
+  }
+
+  #roseSvg {
+    cursor: pointer;
+    overflow: visible;
+    width: 100%;
+    height: auto;
+    display: block;
+  }
+
+  #loveMsg {
+    margin-top: 1.8rem;
+    max-width: 90vw;
+    text-align: center;
+    font-size: clamp(15px, 4.2vw, 20px);
+    line-height: 1.9;
+    color: #ffe3e3;
+    opacity: 0;
+    transform: translateY(10px);
+    transition: opacity .6s ease, transform .6s ease;
+    padding: 0 .5rem;
+  }
+
+  #hint {
+    margin-top: 1rem;
+    font-size: 14px;
+    color: #b98a90;
+    transition: opacity .4s ease;
+    letter-spacing: .5px;
+  }
+
+  @keyframes pulseRose {
+    0%   { transform: scale(1); }
+    40%  { transform: scale(1.05); }
+    100% { transform: scale(1); }
+  }
+
+  .pulse { animation: pulseRose 500ms ease; }
+
+  @keyframes floatHeart {
+    0%   { transform: translateY(0) scale(1); }
+    50%  { transform: translateY(-10px) scale(1.08); }
+    100% { transform: translateY(0) scale(1); }
+  }
+
+  .floatingHeart {
+    animation: floatHeart 2200ms ease-in-out infinite;
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+
+  #stage {
+    position: relative;
+    width: 100%;
+    max-width: 320px;
+    margin: 0 auto;
+  }
+
+  .burstHeart {
+    position: absolute;
+    color: #ff3b5c;
+    pointer-events: none;
+    transform: translate(-50%, -50%) scale(0.4);
+    opacity: 0;
+    animation: heartBurst 1500ms ease-out forwards;
+    will-change: transform, opacity;
+    text-shadow: 0 0 6px rgba(255,59,92,0.5);
+  }
+
+  @keyframes heartBurst {
+    0%   { transform: translate(-50%, -50%) scale(0.3); opacity: 0; }
+    18%  { transform: translate(-50%, -50%) scale(1.1); opacity: 1; }
+    100% { transform: translate(calc(-50% + var(--tx)), calc(-50% + var(--ty))) rotate(var(--rot)) scale(0.7); opacity: 0; }
+  }
+</style>
+</head>
+<body>
+
+<div id="stage">
+<svg id="roseSvg" viewBox="0 0 300 420" width="420" height="588">
+  <defs>
+    <radialGradient id="petalGrad" cx="50%" cy="35%" r="75%">
+      <stop offset="0%" stop-color="#ff5a5a"/>
+      <stop offset="55%" stop-color="#d81e2c"/>
+      <stop offset="100%" stop-color="#8f0c17"/>
+    </radialGradient>
+    <linearGradient id="stemGrad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#2f7d32"/>
+      <stop offset="100%" stop-color="#1b5e20"/>
+    </linearGradient>
+    <radialGradient id="heartGrad" cx="50%" cy="30%" r="75%">
+      <stop offset="0%" stop-color="#ff8fa3"/>
+      <stop offset="100%" stop-color="#e0114a"/>
+    </radialGradient>
+  </defs>
+
+  <path id="stem" d="M150,410 C150,410 150,300 150,300"
+        stroke="url(#stemGrad)" stroke-width="8" fill="none" stroke-linecap="round"/>
+
+  <path id="leaf1" d="M150,340 C150,340 100,320 90,290 C130,290 150,320 150,340 Z"
+        fill="#2e7d32" opacity="0"/>
+  <path id="leaf2" d="M150,360 C150,360 200,345 212,315 C172,315 150,340 150,360 Z"
+        fill="#2e7d32" opacity="0"/>
+
+  <g id="roseGroup" transform="translate(150,240) scale(0.15)" opacity="0">
+    <g id="petalsOuter"></g>
+    <g id="petalsInner"></g>
+    <circle cx="0" cy="0" r="14" fill="#7a0c14"/>
+  </g>
+
+  <g id="heartsContainer"></g>
+</svg>
+</div>
+
+<div id="loveMsg">
+  كل يوم يمر يزيدني يقيناً أن قلبي اختار الطريق الصح حين اختارك.<br>
+  أنتِ الوردة التي لا تذبل في حياتي.
+</div>
+<div id="hint">اضغط على الوردة</div>
+
+<script>
+(function () {
+
+  // ---------- بناء البتلات ----------
+  function petalPath(len, wide) {
+    return "M0,0 C" + wide + "," + (-len * 0.35) + " " + (wide * 0.6) + "," + (-len * 0.85) + " 0," + (-len) +
+      " C" + (-wide * 0.6) + "," + (-len * 0.85) + " " + (-wide) + "," + (-len * 0.35) + " 0,0 Z";
+  }
+
+  var outer = document.getElementById('petalsOuter');
+  var inner = document.getElementById('petalsInner');
+
+  var outerCount = 7, innerCount = 5;
+
+  for (var i = 0; i < outerCount; i++) {
+    var angle = (360 / outerCount) * i + 10;
+    var p = document.createElementNS("http://www.w3.org/2000/svg", "path");
+    p.setAttribute("d", petalPath(78, 46));
+    p.setAttribute("fill", "url(#petalGrad)");
+    p.setAttribute("stroke", "#6e0a12");
+    p.setAttribute("stroke-width", "1");
+    p.setAttribute("transform", "rotate(" + angle + ") scale(0.1)");
+    p.style.transformOrigin = "0px 0px";
+    p.style.transition = "transform 900ms cubic-bezier(.34,1.56,.64,1)";
+    p.style.transitionDelay = (300 + i * 70) + "ms";
+    outer.appendChild(p);
+    (function (pp, ang) {
+      setTimeout(function () {
+        pp.setAttribute("transform", "rotate(" + ang + ") scale(1)");
+      }, 50);
+    })(p, angle);
+  }
+
+  for (var j = 0; j < innerCount; j++) {
+    var angle2 = (360 / innerCount) * j;
+    var p2 = document.createElementNS("http://www.w3.org/2000/svg", "path");
+    p2.setAttribute("d", petalPath(46, 30));
+    p2.setAttribute("fill", "url(#petalGrad)");
+    p2.setAttribute("stroke", "#6e0a12");
+    p2.setAttribute("stroke-width", "1");
+    p2.setAttribute("transform", "rotate(" + angle2 + ") scale(0.1)");
+    p2.style.transformOrigin = "0px 0px";
+    p2.style.transition = "transform 700ms cubic-bezier(.34,1.56,.64,1)";
+    p2.style.transitionDelay = (700 + j * 60) + "ms";
+    inner.appendChild(p2);
+    (function (pp, ang) {
+      setTimeout(function () {
+        pp.setAttribute("transform", "rotate(" + ang + ") scale(1)");
+      }, 50);
+    })(p2, angle2);
+  }
+
+  // ---------- الجذع والأوراق ----------
+  var stem = document.getElementById('stem');
+  stem.style.transition = "d 1200ms ease-out";
+  setTimeout(function () {
+    stem.setAttribute("d", "M150,410 C150,410 150,260 150,240");
+  }, 100);
+
+  var leaf1 = document.getElementById('leaf1');
+  var leaf2 = document.getElementById('leaf2');
+  leaf1.style.transition = "opacity 500ms ease 900ms";
+  leaf2.style.transition = "opacity 500ms ease 1100ms";
+  setTimeout(function () {
+    leaf1.style.opacity = 1;
+    leaf2.style.opacity = 1;
+  }, 50);
+
+  // ---------- ظهور رأس الوردة ----------
+  var roseGroup = document.getElementById('roseGroup');
+  roseGroup.style.transition = "opacity 400ms ease 600ms, transform 1400ms cubic-bezier(.34,1.2,.64,1) 600ms";
+  setTimeout(function () {
+    roseGroup.style.opacity = 1;
+    roseGroup.setAttribute("transform", "translate(150,240) scale(1)");
+  }, 50);
+
+  // ---------- ظهور عدة قلوب عائمة بعد اكتمال تفتح الوردة ----------
+  var heartsContainer = document.getElementById('heartsContainer');
+  var floatSpots = [
+    { x: 150, y: 105, s: 1.0,  d: 0   },
+    { x: 90,  y: 150, s: 0.65, d: 150 },
+    { x: 210, y: 150, s: 0.65, d: 300 },
+    { x: 115, y: 130, s: 0.5,  d: 450 },
+    { x: 185, y: 130, s: 0.5,  d: 600 }
+  ];
+
+  floatSpots.forEach(function (spot) {
+    var g = document.createElementNS("http://www.w3.org/2000/svg", "g");
+    g.setAttribute("transform", "translate(" + spot.x + "," + spot.y + ") scale(0)");
+    g.style.opacity = 0;
+    g.style.transition = "opacity 500ms ease, transform 700ms cubic-bezier(.34,1.56,.64,1)";
+    var path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+    path.setAttribute("d", "M0,14 C-26,-12 -68,10 0,58 C68,10 26,-12 0,14 Z");
+    path.setAttribute("fill", "url(#heartGrad)");
+    path.setAttribute("stroke", "#a10f38");
+    path.setAttribute("stroke-width", "1.5");
+    g.appendChild(path);
+    heartsContainer.appendChild(g);
+
+    setTimeout(function () {
+      g.style.opacity = 1;
+      g.setAttribute("transform", "translate(" + spot.x + "," + spot.y + ") scale(" + spot.s + ")");
+      g.classList.add('floatingHeart');
+    }, 2000 + spot.d);
+  });
+
+  // ---------- انفجار قلوب مفاجئ عند الضغط ----------
+  var stage = document.getElementById('stage');
+
+  function spawnHeartBurst() {
+    var stageRect = stage.getBoundingClientRect();
+    var roseRect = document.getElementById('roseGroup').getBoundingClientRect();
+    var centerX = roseRect.left + roseRect.width / 2 - stageRect.left;
+    var centerY = roseRect.top + roseRect.height / 2 - stageRect.top;
+
+    var count = 36;
+    for (var i = 0; i < count; i++) {
+      var el = document.createElement('div');
+      el.className = 'burstHeart';
+      el.textContent = '❤';
+
+      var angle = Math.random() * Math.PI * 2;
+      var dist = 90 + Math.random() * 220;
+      var tx = Math.cos(angle) * dist;
+      var ty = Math.sin(angle) * dist - 60;
+
+      el.style.left = centerX + 'px';
+      el.style.top = centerY + 'px';
+      el.style.setProperty('--tx', tx + 'px');
+      el.style.setProperty('--ty', ty + 'px');
+      el.style.setProperty('--rot', (Math.random() * 70 - 35) + 'deg');
+      el.style.fontSize = (14 + Math.random() * 22) + 'px';
+      el.style.animationDelay = (Math.random() * 200) + 'ms';
+
+      stage.appendChild(el);
+      (function (elem) {
+        setTimeout(function () { elem.remove(); }, 1900);
+      })(el);
+    }
+  }
+
+  // ---------- التفاعل عند الضغط ----------
+  var svg = document.getElementById('roseSvg');
+  var msg = document.getElementById('loveMsg');
+  var hint = document.getElementById('hint');
+  var revealed = false;
+
+  svg.addEventListener('click', function () {
+    if (revealed) return;
+    revealed = true;
+
+    msg.style.opacity = 1;
+    msg.style.transform = "translateY(0)";
+    hint.style.opacity = 0;
+
+    svg.classList.add('pulse');
+    setTimeout(function () { svg.classList.remove('pulse'); }, 500);
+
+    spawnHeartBurst();
+    setTimeout(spawnHeartBurst, 220);
+  });
+
+})();
+</script>
+
+</body>
+</html>
